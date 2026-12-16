@@ -4,7 +4,7 @@ import com.alex.d.myapplication.R;
 
 public enum BankInfo {
     NATIONALA("Banca Națională", "https://www.bnm.md/", R.drawable.nationala),
-    AGROINDBANK("Moldova Agroindbank", "https://www.maib.md/ro", R.drawable.agroindbank),
+    AGROINDBANK("maib", "https://www.maib.md/ro", R.drawable.agroindbank),
     MOLDINDCONBANK("Moldindconbank", "https://www.micb.md/", R.drawable.moldindconbank),
     VICTORIABANK("Victoriabank", "https://www.victoriabank.md/ru/", R.drawable.victoriabank),
     MOBIASBANCA("Mobiasbanca", "https://www.mobiasbanca.md/", R.drawable.mobiasbanca),

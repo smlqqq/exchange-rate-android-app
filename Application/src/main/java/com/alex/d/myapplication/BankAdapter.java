@@ -68,8 +68,22 @@ public class BankAdapter extends RecyclerView.Adapter<BankAdapter.BankViewHolder
     @Override
     public void onBindViewHolder(@NonNull BankViewHolder holder, int position) {
         ListItemClass item = items.get(position);
-        BankInfo info = bankInfoByName.get(normalize(item.getBank()));
+        BankInfo info = findBankInfo(item.getBank());
         holder.bind(item, info, context, expandedStates);
+    }
+
+    private BankInfo findBankInfo(String bankName) {
+        if (bankName == null) return null;
+        BankInfo info = bankInfoByName.get(normalize(bankName));
+        if (info != null) return info;
+
+        String norm = normalize(bankName);
+        for (Map.Entry<String, BankInfo> entry : bankInfoByName.entrySet()) {
+            if (norm.contains(entry.getKey()) || entry.getKey().contains(norm)) {
+                return entry.getValue();
+            }
+        }
+        return null;
     }
 
     @Override
@@ -111,7 +125,16 @@ public class BankAdapter extends RecyclerView.Adapter<BankAdapter.BankViewHolder
         }
 
         void bind(ListItemClass item, BankInfo info, Context context, Map<String, Boolean> expandedStates) {
-            bankName.setText(item.getBank());
+            String rawName = item.getBank();
+        String displayName = rawName;
+        if (rawName != null) {
+            if (rawName.contains("Intesa Sanpaolo") || rawName.contains("Eximbank")) {
+                displayName = "Eximbank";
+            } else if (rawName.toLowerCase(Locale.ROOT).contains("agroindbank") || rawName.equalsIgnoreCase("maib")) {
+                displayName = "maib";
+            }
+        }
+        bankName.setText(displayName);
             logo.setImageResource(info != null ? info.getImageResId() : R.drawable.block);
 
             usdRow.bind(item.getUsdB(), item.getUsdS());
