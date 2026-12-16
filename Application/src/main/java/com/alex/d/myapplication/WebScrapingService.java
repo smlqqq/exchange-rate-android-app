@@ -25,7 +25,7 @@ public class WebScrapingService {
     private static final String BASE_URL = "https://valutar.md";
     private static final String BANKS_LIST_URL = BASE_URL + "/ru/banks";
     private static final int TIMEOUT_MS = 15000;
-    private static final String USER_AGENT = "Mozilla/5.0 (compatible; ExchangeRateApp/1.0)";
+    private static final String USER_AGENT = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36";
 
     // Currency names exactly as they appear in the "Валюта" column on a bank's
     // page (ru locale).
@@ -76,7 +76,8 @@ public class WebScrapingService {
             String href = a.attr("abs:href");
             String text = a.text().trim();
 
-            if (!href.matches(".*/banks/[a-z0-9\\-]+/?$")) continue;
+            if (!href.contains("/banks/")) continue;
+            if (href.endsWith("/banks") || href.endsWith("/banks/")) continue;
             if (text.isEmpty() || text.equalsIgnoreCase("Подробнее")) continue;
 
             hrefToName.putIfAbsent(href, text);
@@ -98,7 +99,7 @@ public class WebScrapingService {
         Element table = null;
         for (Element candidate : doc.select("table")) {
             String headText = candidate.text().toLowerCase();
-            if (headText.contains("покупка") && headText.contains("продажа")) {
+            if (headText.contains("покупка") || headText.contains("продажа") || headText.contains("валюта")) {
                 table = candidate;
                 break;
             }
@@ -120,16 +121,16 @@ public class WebScrapingService {
             String buy = cells.get(1).text().trim();
             String sell = cells.get(2).text().trim();
 
-            if (currencyName.contains(CUR_USD)) {
+            if (currencyName.equalsIgnoreCase("USD") || currencyName.contains(CUR_USD)) {
                 item.setUsdB(buy);
                 item.setUsdS(sell);
-            } else if (currencyName.contains(CUR_EUR)) {
+            } else if (currencyName.equalsIgnoreCase("EUR") || currencyName.contains(CUR_EUR)) {
                 item.setEuroB(buy);
                 item.setEuroS(sell);
-            } else if (currencyName.contains(CUR_RON)) {
+            } else if (currencyName.equalsIgnoreCase("RON") || currencyName.contains(CUR_RON)) {
                 item.setRoLeuB(buy);
                 item.setRoLeuS(sell);
-            } else if (currencyName.contains(CUR_GBP)) {
+            } else if (currencyName.equalsIgnoreCase("GBP") || currencyName.contains(CUR_GBP)) {
                 item.setGbpB(buy);
                 item.setGbpS(sell);
             }
